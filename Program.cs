@@ -1,8 +1,46 @@
 ﻿// Setup
+using System.Diagnostics;
 Random random = new Random();
 int maxPets = 6;
 string[,] ourAnimals = new string[maxPets, 6];
 string[] petCharacteristics = { "ID #: ", "Species: ", "Age: ", "Nickname: ", "Physical description: ", "Personality: " };
+
+string[] catDescriptions = new string[]
+{
+    "small white female with green eyes and short silky fur",
+    "sleek black male with a shiny coat and piercing amber eyes",
+    "fluffy gray tabby with striped fur and a bushy tail",
+    "orange female kitten with a tiny frame and bright blue eyes",
+    "long-haired calico cat with a mix of black, orange, and white fur"
+};
+
+string[] dogDescriptions = new string[]
+{
+    "large golden retriever with a cream coat and friendly eyes",
+    "medium-sized black Labrador with a muscular build and short fur",
+    "small tan Chihuahua with upright ears and a curled tail",
+    "brown and white Beagle with floppy ears and a keen nose",
+    "fluffy white Pomeranian with a puffy tail and big round eyes"
+};
+
+string[] catNicknames = { "Whiskers", "Luna", "Shadow", "Mochi", "Salem" };
+string[] catPersonalities = {
+    "A curious adventurer who loves climbing shelves and watching birds from the window.",
+    "A calm and affectionate soul who enjoys quiet cuddles and moonlight naps.",
+    "A sneaky explorer who disappears into corners and pounces when you least expect it.",
+    "A sweet and playful kitten who follows you everywhere and loves string toys.",
+    "Mysterious and independent, often perched in high places like a little guardian."
+};
+
+string[] dogNicknames = { "Buddy", "Daisy", "Max", "Coco", "Rocky" };
+string[] dogPersonalities = {
+    "A loyal companion who sticks by your side and wags at every greeting.",
+    "Energetic and cheerful, always ready for a game of fetch or a belly rub.",
+    "Protective and smart, barks at strangers but melts for treats.",
+    "Gentle and friendly, loves kids and long naps in the sun.",
+    "Adventurous and fearless, leads every walk with confidence and a wagging tail."
+};
+
 
 // Input variables
 string? readResult;
@@ -35,7 +73,7 @@ void AssignAnimalDetails(int i)
             break;
         case 3:
             species = "cat"; id = "L987"; age = "?";
-            physical = ""; personality = ""; nickname = "";
+            physical = "tbd"; personality = "tbd"; nickname = "tbd";
             break;
         default:
             species = id = age = physical = personality = nickname = "";
@@ -171,7 +209,7 @@ void AddNewPet()
                     if (string.IsNullOrWhiteSpace(input))
                     {
                         Console.WriteLine($"ℹ️  {label} left blank (can be updated later).");
-                        input = "";
+                        input = "tbd";
                     }
                     isValid = true;
                     break;
@@ -198,6 +236,129 @@ void AddNewPet()
     }
 }
 
+void AddMissingAgeAndDescription()
+{
+    Console.Clear();
+    Console.WriteLine("==============================================");
+    Console.WriteLine(" 🛠 Ensuring Animal Ages and Descriptions Are Complete");
+    Console.WriteLine("==============================================\n");
+
+    bool updatesMade = false;
+
+    for (int i = 0; i < maxPets; i++)
+    {
+        if (string.IsNullOrWhiteSpace(ourAnimals[i, 0]))
+            continue; // Skip empty records
+
+        string? speciesData = ourAnimals[i, 1];
+        string? ageData = ourAnimals[i, 2];
+        string? descriptionData = ourAnimals[i, 4];
+
+        bool isCat = speciesData != null && speciesData.ToLower().Contains("cat");
+        bool updatedThisPet = false;
+
+        Console.WriteLine($"🔍 Checking Pet #{i + 1}...");
+
+        // Extract ID for better feedback
+        string petId = ourAnimals[i, 0]?.Replace(petCharacteristics[0], "") ?? "Unknown ID";
+
+        // Handle age
+        if (string.IsNullOrWhiteSpace(ageData) || ageData.Contains("?"))
+        {
+            string randomAge = random.Next(0, isCat ? 19 : 13).ToString();
+            ourAnimals[i, 2] = petCharacteristics[2] + randomAge;
+            Console.WriteLine($"  ➕ Age was missing for pet {petId}. Set to random age: {randomAge}");
+            updatedThisPet = true;
+        }
+
+        // Handle physical description
+        if (string.IsNullOrWhiteSpace(descriptionData) || descriptionData.Contains("tbd"))
+        {
+            int descriptionIndex = random.Next(0, 5);
+            string randomDescription = isCat ? catDescriptions[descriptionIndex] : dogDescriptions[descriptionIndex];
+            ourAnimals[i, 4] = petCharacteristics[4] + randomDescription;
+            Console.WriteLine($"  📝 Added physical description for pet {petId}: {randomDescription}");
+            updatedThisPet = true;
+        }
+
+        if (!updatedThisPet)
+            Console.WriteLine($"  ✅ No updates needed for pet {petId}.");
+        else
+            updatesMade = true;
+
+        Console.WriteLine();
+    }
+
+    if (updatesMade)
+        Console.WriteLine("🎉 All missing ages and descriptions have been updated!");
+    else
+        Console.WriteLine("✅ All pets already have ages and physical descriptions.");
+
+    Console.WriteLine("\nPress Enter to return to the main menu...");
+    Console.ReadLine();
+}
+
+
+void AddMissingNickNameAndPersonality()
+{
+
+    Console.Clear();
+    Console.WriteLine("==============================================");
+    Console.WriteLine(" 🛠 Ensuring Animal Nicknames and Persoality Are Complete");
+    Console.WriteLine("==============================================\n");
+
+    bool updatesMade = false;
+
+    for (int i = 0; i < maxPets; i++)
+    {
+        if (string.IsNullOrWhiteSpace(ourAnimals[i, 0]))
+            continue;
+
+        string? animalSpecies = ourAnimals[i, 1];
+        string? animalNickName = ourAnimals[i, 3];
+        string? animalPersonality = ourAnimals[i, 5];
+
+        bool isCat = animalSpecies != null && animalSpecies.ToLower().Contains("cat");
+        bool updatedThisPet = false;
+
+        Console.WriteLine($"🔍 Checking Pet #{i + 1}...");
+
+        //update missing nickname
+        string petId = ourAnimals[i, 0]?.Replace(petCharacteristics[0], "") ?? "Unknown ID";
+        int nicknameIndex = random.Next(0, 5);
+
+        if (string.IsNullOrWhiteSpace(animalNickName) || animalNickName.Contains("tbd"))
+        {
+            string nickName = isCat ? catNicknames[nicknameIndex] : dogNicknames[nicknameIndex];
+            ourAnimals[i, 3] = petCharacteristics[3] + nickName;
+            Console.WriteLine($"  ➕ Nickname was missing for pet {petId}. Assigned a new Nickname : {nickName}");
+            updatedThisPet = true;
+        }
+
+        //update missing Personality
+        if (string.IsNullOrWhiteSpace(animalPersonality) || animalNickName.Contains("tbd"))
+        {
+            string personality = isCat ? catPersonalities[nicknameIndex] : dogPersonalities[nicknameIndex];
+            ourAnimals[i, 5] = petCharacteristics[5] + personality;
+            Console.WriteLine($"  ➕ personality was missing for pet {petId}. Assigned a new personality : {personality}");
+            updatedThisPet = true;
+        }
+        if (!updatedThisPet)
+            Console.WriteLine($"  ✅ No updates needed for pet {petId}.");
+        else
+            updatesMade = true;
+
+        Console.WriteLine();
+    }
+
+    if (updatesMade)
+        Console.WriteLine("🎉 All missing nicknames and personalities have been updated!");
+    else
+        Console.WriteLine("✅ All pets already have nickname and personality.");
+
+    Console.WriteLine("\nPress Enter to return to the main menu...");
+    Console.ReadLine();
+}
 void SelectAction(int selected)
 {
     switch (selected)
@@ -233,19 +394,20 @@ void SelectAction(int selected)
                     break;
                 }
             }
-
-            Console.WriteLine("Returning to main menu...");
-            Console.WriteLine("Press Enter to continue...");
-            Console.ReadLine();
             break;
         case 3:
+            AddMissingAgeAndDescription();
+            break;
         case 4:
-            Console.WriteLine("🚧 Challenge feature under development.");
+            AddMissingNickNameAndPersonality();
             break;
         default:
             Console.WriteLine("⚠️  Invalid or unimplemented option.");
             break;
     }
+    Console.WriteLine("Returning to main menu...");
+    Console.WriteLine("Press Enter to continue...");
+    Console.ReadLine();
 }
 
 // === Main Menu Loop ===
